@@ -25,26 +25,27 @@
   #cuteFx{position:absolute;top:0;left:0;width:100%;height:100%;display:block;z-index:46;pointer-events:none}
   #confetti{z-index:3}
 
-  /* ================= 等待层（还没到最后 10s） ================= */
-  #waitLayer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease}
+  /* ================= 等待层（还没到最后 10s，位于塔上方天空） ================= */
+  #waitLayer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding-top:clamp(16px,3vh,40px);transition:opacity .5s ease}
   #waitLayer.hide{opacity:0;pointer-events:none}
-  .waitLabel{font-size:clamp(16px,2vw,24px);letter-spacing:6px;color:#8fa2cc;margin-bottom:clamp(28px,5vh,52px)}
-  .cdRow{display:flex;align-items:flex-end;gap:clamp(12px,2.2vw,36px)}
-  .cdBox{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.6vh,18px)}
-  .cdNum{min-width:clamp(100px,13vw,220px);padding:clamp(18px,2.8vh,34px) clamp(12px,1.6vw,26px);text-align:center;
-    font-size:clamp(58px,9vw,140px);font-weight:800;line-height:1;
-    color:#ffe9b8;background:rgba(255,255,255,.045);border:1px solid rgba(255,220,150,.22);border-radius:clamp(14px,1.6vw,24px);
+  .waitLabel{font-size:clamp(14px,1.7vw,22px);letter-spacing:6px;color:#8fa2cc;margin-bottom:clamp(14px,2.4vh,28px)}
+  .cdRow{display:flex;align-items:flex-end;gap:clamp(10px,1.8vw,30px)}
+  .cdBox{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,14px)}
+  .cdNum{min-width:clamp(72px,9vw,150px);padding:clamp(10px,1.6vh,22px) clamp(8px,1.2vw,20px);text-align:center;
+    font-size:clamp(40px,6vw,96px);font-weight:800;line-height:1;
+    color:#ffe9b8;background:rgba(255,255,255,.045);border:1px solid rgba(255,220,150,.22);border-radius:clamp(10px,1.2vw,18px);
     text-shadow:0 0 22px rgba(255,190,80,.35);font-variant-numeric:tabular-nums}
-  .cdUnit{font-size:clamp(14px,1.6vw,22px);letter-spacing:4px;color:#8fa2cc}
-  .waitDate{margin-top:clamp(30px,4.8vh,56px);font-size:clamp(15px,1.7vw,22px);letter-spacing:2px;color:#7d8fb8}
-  .waitNote{margin-top:clamp(16px,2.2vh,26px);font-size:clamp(16px,1.9vw,24px);letter-spacing:3px;color:#e6c996;opacity:.85;font-weight:300;
+  .cdUnit{font-size:clamp(12px,1.3vw,18px);letter-spacing:3px;color:#8fa2cc}
+  .waitDate{margin-top:clamp(14px,2.2vh,30px);font-size:clamp(13px,1.4vw,18px);letter-spacing:2px;color:#7d8fb8}
+  .waitNote{margin-top:clamp(10px,1.4vh,18px);font-size:clamp(13px,1.5vw,19px);letter-spacing:3px;color:#e6c996;opacity:.85;font-weight:300;
     text-shadow:0 0 12px rgba(255,200,120,.3);animation:noteFloat 4.5s ease-in-out infinite}
   @keyframes noteFloat{0%,100%{opacity:.6;transform:translateY(0)}50%{opacity:.95;transform:translateY(-3px)}}
   /* 「我们」情侣小徽章 */
-  .coupleTag{display:inline-flex;align-items:center;gap:11px;margin-top:clamp(18px,2.6vh,30px);
-    padding:clamp(7px,1vh,12px) clamp(18px,2.4vw,30px);border-radius:24px;
+  .coupleTag{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(12px,1.8vh,22px);
+    padding:clamp(6px,.9vh,10px) clamp(14px,1.9vw,24px);border-radius:20px;
     border:1px solid rgba(255,216,150,.34);background:rgba(255,220,150,.08);
-    font-size:clamp(15px,1.7vw,21px);letter-spacing:2px;color:#ffe0a0;font-weight:300}
+    font-size:clamp(13px,1.4vw,18px);letter-spacing:2px;color:#ffe0a0;font-weight:300}
   .coupleTag .heart{color:#ff8fa3;font-size:1em;animation:heartBeat 1.5s ease-in-out infinite}
   @keyframes heartBeat{0%,100%{transform:scale(1)}18%{transform:scale(1.28)}36%{transform:scale(1)}54%{transform:scale(1.18)}70%{transform:scale(1)}}
 
@@ -84,16 +85,17 @@
     opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;white-space:nowrap}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* ================= 标题 ================= */
-  #titleWrap{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.9,.3,1)}
+  /* ================= 标题（位于塔上方天空） ================= */
+  #titleWrap{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding-top:clamp(14px,2.6vh,34px);text-align:center;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.9,.3,1)}
   #titleWrap.show{opacity:1;transform:scale(1)}
   #titleWrap.dim{opacity:0;transform:scale(.9)}
-  .year{font-size:min(23vw,190px);font-weight:800;letter-spacing:10px;
+  .year{font-size:min(16vw,128px);font-weight:800;letter-spacing:8px;
     background:linear-gradient(180deg,#fff6d8 0%,#ffd76a 45%,#ffb020 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:0 0 40px rgba(255,190,80,.35);line-height:1.05}
-  .wish{margin-top:14px;font-size:min(9.5vw,68px);color:#ffe7a8;letter-spacing:12px;font-weight:400;font-family:'NewYearTitle',"PingFang SC","Microsoft YaHei",serif;
-    -webkit-text-stroke:2px #ffe7a8;
+  .wish{margin-top:10px;font-size:min(7vw,54px);color:#ffe7a8;letter-spacing:10px;font-weight:400;font-family:'NewYearTitle',"PingFang SC","Microsoft YaHei",serif;
+    -webkit-text-stroke:1.6px #ffe7a8;
     text-shadow:0 0 14px rgba(255,215,130,.7),0 0 34px rgba(255,190,80,.5),0 0 64px rgba(255,170,60,.28);
     opacity:0;transform-origin:50% 50%}
   /* 钟声结束后：「新年快乐」放大凸出，再回落固定到原位 */
@@ -115,9 +117,9 @@
     text-shadow:0 0 9px rgba(255,140,170,.65)}
   .sinceDate{color:#ffe3a0;letter-spacing:1.5px;font-size:14px;font-weight:600}
 
-  /* 跨年祝福语：随烟花升空绽放（大字，适配电视投屏） */
-  #bless{position:absolute;left:50%;top:12vh;z-index:6;pointer-events:none;white-space:nowrap;
-    font-size:clamp(32px,5.2vw,72px);letter-spacing:10px;font-weight:500;
+  /* 跨年祝福语：随烟花升空绽放（位于塔顶上方） */
+  #bless{position:absolute;left:50%;top:28vh;z-index:6;pointer-events:none;white-space:nowrap;
+    font-size:clamp(26px,4vw,54px);letter-spacing:8px;font-weight:500;
     background:linear-gradient(180deg,#fff6d8 0%,#ffd76a 55%,#ffb020 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 26px rgba(255,190,80,.7)) drop-shadow(0 2px 10px rgba(0,0,0,.6));
@@ -144,8 +146,8 @@
   @keyframes beaconBlink{0%,100%{opacity:.2}50%{opacity:1}}
 
   /* ================= 主体双子塔（屏幕中央，跨年灯光秀） ================= */
-  #towers{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);z-index:2;width:min(64vw,780px);height:58vh;
-    display:flex;justify-content:center;gap:min(9vw,110px);pointer-events:none}
+  #towers{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);z-index:2;width:min(68vw,860px);height:56vh;
+    display:flex;justify-content:center;gap:min(10vw,124px);pointer-events:none}
   .twr{position:relative;width:44%;height:100%}
   .twrBody{position:absolute;inset:0;overflow:hidden;border-radius:14px 14px 6px 6px;
     background:linear-gradient(180deg,#1a2850 0%,#0a1230 50%,#03050e 100%);
@@ -365,6 +367,9 @@
     #fsBtn{right:114px}
     #giftBtn{right:162px}
     .since{padding:6px 13px 6px 10px;gap:7px;font-size:11px}
+    #towers{width:88vw;height:46vh;gap:7vw;bottom:8vh}
+    .twrV span{font-size:15vw}
+    #twrCount{font-size:19vh}
   }
   @media (max-height:700px){
     .gift{margin-top:0}
