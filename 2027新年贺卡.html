@@ -14,6 +14,22 @@
     font-display:swap;
     unicode-range:U+20,U+4E50,U+5E74,U+5FEB,U+65B0;
   }
+  /* 倒计时艺术数字字体：Titan One（粗圆饱满，灯光秀气质，本地离线可用） */
+  @font-face{
+    font-family:'CountDigit';
+    src:url('assets/fonts/count-digit.woff2') format('woff2');
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+  }
+  /* 手写信字体：霞鹜文楷 Medium（开源 OFL，清晰楷体手写感，本地子集） */
+  @font-face{
+    font-family:'LetterHand';
+    src:url('assets/fonts/letter-hand.woff2') format('woff2');
+    font-weight:500;
+    font-style:normal;
+    font-display:swap;
+  }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#0d1b3e 0%,#060a1a 55%,#020308 100%);font-family:"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
   #stage{position:relative;width:100%;height:100%;cursor:default}
@@ -53,30 +69,56 @@
     opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .5s ease,transform .55s cubic-bezier(.2,.8,.3,1),visibility 0s linear .55s}
   #hotLayer.show{opacity:1;visibility:visible;transform:scale(1);transition:opacity .4s ease,transform .4s ease,visibility 0s}
   #hotLayer.burst{opacity:0;visibility:visible;transform:scale(1);transition:opacity .7s ease,visibility 0s linear .7s}
-  .hotLabel{font-size:15px;letter-spacing:8px;color:#ffd98a;margin-bottom:24px;text-shadow:0 0 14px rgba(255,190,80,.5);animation:hotIn .6s ease}
-  @keyframes hotIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .hotLabel{
+    font-size:clamp(30px,5.6vw,62px);font-weight:800;
+    letter-spacing:clamp(12px,2vw,26px);
+    margin-bottom:clamp(14px,2.2vh,28px);
+    background:linear-gradient(180deg,#fff6d8 0%,#ffd76a 45%,#ff9d20 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 16px rgba(255,180,70,.5));
+    animation:hotLabelIn 1s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes hotLabelIn{
+    0%{opacity:0;transform:scale(2.4);filter:drop-shadow(0 0 30px rgba(255,180,70,.85))}
+    60%{opacity:1;transform:scale(.95)}
+    100%{opacity:1;transform:scale(1)}
+  }
 
   .clockWrap{position:relative}
-  .flipClock{--fh:clamp(180px, 32vw, 320px);display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,20px);perspective:1000px}
-  .flip{position:relative;width:calc(var(--fh)*1.08);height:var(--fh);font-size:calc(var(--fh)*.9);font-weight:900;
-    color:#ffe9b8;font-variant-numeric:tabular-nums;background:rgba(10,18,42,.55);border-radius:18px;
-    box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 46px rgba(255,190,80,.16);text-shadow:0 0 30px rgba(255,190,80,.5)}
-  .flip::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:1px;background:rgba(0,0,0,.55);z-index:5;box-shadow:0 1px 0 rgba(255,220,160,.14)}
-  .flip::after{content:"";position:absolute;inset:0;border-radius:18px;border:1px solid rgba(255,216,150,.32);z-index:6;pointer-events:none;box-shadow:inset 0 0 30px rgba(255,190,80,.1),inset 0 1px 0 rgba(255,232,175,.18)}
-  .fh{position:absolute;left:0;width:100%;height:50%;overflow:hidden;backface-visibility:hidden}
-  .fh span{position:absolute;left:0;width:100%;height:var(--fh);display:flex;align-items:center;justify-content:center}
-  .ft{top:0;border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(28,45,90,.92) 0%,rgba(18,32,68,.94) 62%,rgba(13,24,54,.96) 100%);box-shadow:inset 0 1px 0 rgba(255,228,175,.3)}
-  .fb{top:50%;border-radius:0 0 18px 18px;background:linear-gradient(180deg,rgba(12,22,50,.96) 0%,rgba(8,15,36,.98) 100%);box-shadow:inset 0 -1px 0 rgba(255,215,140,.14)}
-  .ft span{top:0}
-  .fb span{top:-100%}
-  .fflipTop{z-index:3;transform-origin:50% 100%;transform:rotateX(-90deg);opacity:0;
-    background:linear-gradient(180deg,rgba(34,54,104,.95) 0%,rgba(22,38,78,.97) 100%);box-shadow:inset 0 1px 0 rgba(255,228,175,.35)}
-  .fflipBot{z-index:2;transform-origin:50% 0;transform:rotateX(90deg);opacity:0;
-    background:linear-gradient(180deg,rgba(16,28,62,.97) 0%,rgba(9,17,40,.98) 100%)}
-  .fflipTop.go{opacity:1;animation:flipTop .3s cubic-bezier(.45,.05,.85,.55) forwards}
-  .fflipBot.go{opacity:1;animation:flipBot .3s cubic-bezier(.12,.52,.45,1) .3s forwards}
-  @keyframes flipTop{0%{transform:rotateX(0)}100%{transform:rotateX(-90deg)}}
-  @keyframes flipBot{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+  /* 大字砸屏：巨字从天而降砸下，溅出火光后回弹到正常大小 */
+  .clockWrap.impact{animation:clockImpact .85s cubic-bezier(.22,.9,.28,1)}
+  @keyframes clockImpact{
+    0%{transform:scale(2.7) translateY(-18vh);filter:brightness(2) blur(1.5px);opacity:0}
+    18%{opacity:1}
+    52%{transform:scale(.85) translateY(5vh);filter:brightness(1.35) blur(0)}
+    70%{transform:scale(1.1) translateY(-1.5vh);filter:brightness(1.06)}
+    100%{transform:scale(1) translateY(0);filter:brightness(1)}
+  }
+  /* 最后 3、2、1：砸得更重、红色炽热、数字脉动 */
+  .clockWrap.final.impact{animation:clockImpactBig .8s cubic-bezier(.2,.9,.28,1)}
+  @keyframes clockImpactBig{
+    0%{transform:scale(3.4) translateY(-24vh);filter:brightness(2.2) blur(2px);opacity:0}
+    16%{opacity:1}
+    50%{transform:scale(.8) translateY(7vh);filter:brightness(1.5) blur(0)}
+    70%{transform:scale(1.14) translateY(-2vh);filter:brightness(1.08)}
+    100%{transform:scale(1) translateY(0);filter:brightness(1)}
+  }
+  .clockWrap.final .bigNum{
+    color:#fff0d8;
+    -webkit-text-stroke:2px rgba(255,110,60,.4);
+    text-shadow:0 0 14px rgba(255,160,90,.9),0 0 54px rgba(255,80,50,.6),0 0 130px rgba(255,30,30,.45);
+    animation:finalPulse .5s ease-in-out infinite alternate;
+  }
+  @keyframes finalPulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  /* 艺术字大数字：方正粗壮、霓虹招牌感，克制发光不过曝 */
+  .bigNum{
+    font-family:'CountDigit','Alfa Slab One','Arial Black','PingFang SC','Microsoft YaHei',sans-serif;
+    font-size:min(36vh,30vw,360px);font-weight:400;line-height:1;
+    color:#ffdca0;letter-spacing:2px;
+    -webkit-text-stroke:1.5px rgba(255,150,70,.22);
+    text-shadow:0 0 8px rgba(255,200,110,.5),0 0 26px rgba(255,140,60,.22);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
 
   /* 轻提示 */
   #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(8px);z-index:70;padding:10px 22px;border-radius:22px;
@@ -143,14 +185,14 @@
   .beacon{fill:#ff5a5a;animation:beaconBlink 2.2s ease-in-out infinite}
   @keyframes beaconBlink{0%,100%{opacity:.2}50%{opacity:1}}
 
-  /* ================= 日历翻页倒计时（主倒计时） ================= */
-  #waitLayer .flipClock{--fh:clamp(88px,14vh,160px);gap:clamp(8px,1.4vw,20px)}
-  #waitLayer .flip{animation:cardGlow 3.2s ease-in-out infinite}
-  #waitLayer .flip.small{font-size:calc(var(--fh)*.56)}
-  .unit{font-size:clamp(16px,2.2vw,30px);font-weight:700;color:#ffd98a;
-    text-shadow:0 0 14px rgba(255,190,80,.6);transform:translateY(-16%)}
-  @keyframes cardGlow{0%,100%{box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 40px rgba(255,190,80,.16)}
-    50%{box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 70px rgba(255,190,80,.34)}}
+  /* ================= 倒计时（平静的普通数字） ================= */
+  .cdClock{display:flex;align-items:flex-start;justify-content:center;gap:clamp(10px,1.8vw,26px)}
+  .cdCell{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1vh,12px)}
+  .cdVal{font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:clamp(56px,10vh,112px);font-weight:300;line-height:1;min-width:1.7ch;text-align:center;
+    color:#e6edff;letter-spacing:1px;
+    font-variant-numeric:tabular-nums}
+  .unit{font-size:clamp(15px,1.9vw,26px);font-weight:400;color:#9fb0d8;letter-spacing:3px}
 
   /* ================= 声音按钮 ================= */
   #sndBtn,#saveBtn,#fsBtn{position:fixed;top:18px;right:18px;z-index:40;width:42px;height:42px;border-radius:50%;
@@ -336,6 +378,104 @@
     .eggBless{font-size:clamp(16px,2.4vw,24px);bottom:2vh}
     .loveNote{bottom:10vh;font-size:13px;padding:7px 16px}
   }
+
+  /* ================= 手写信（礼物弹出 1 分钟后自动展开） ================= */
+  #letterLayer{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity 1s ease}
+  #letterLayer.show{opacity:1;pointer-events:auto}
+  .letterDim{position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 42%,rgba(46,28,14,.5) 0%,rgba(9,6,4,.9) 62%,rgba(0,0,0,.96) 100%)}
+  .letterDim::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(255,196,120,.10) 0%,transparent 58%)}
+
+  /* --- 信封 --- */
+  .envWrap{position:absolute;left:50%;top:50%;width:min(70vw,560px);aspect-ratio:1.52;
+    transform:translate(-50%,-50%) translateY(3vh) scale(.84);opacity:0;perspective:1100px;
+    transition:transform 1.05s cubic-bezier(.2,.9,.3,1),opacity .6s ease}
+  #letterLayer.show .envWrap{transform:translate(-50%,-50%) translateY(0) scale(1);opacity:1}
+  .envBody{position:absolute;inset:0;border-radius:9px;
+    background:linear-gradient(162deg,#f6e9cd 0%,#eedcb6 52%,#dfc89d 100%);
+    box-shadow:0 26px 80px rgba(0,0,0,.6),0 0 0 1px rgba(120,80,30,.22),inset 0 0 50px rgba(160,110,50,.12)}
+  .envPeek{position:absolute;left:6%;top:4%;width:88%;height:74%;border-radius:5px;
+    background:linear-gradient(180deg,#fffdf6 0%,#f8f0dd 100%);
+    box-shadow:0 3px 12px rgba(60,40,10,.25);transform:translateY(4%);opacity:.96}
+  .envPocket{position:absolute;inset:0;border-radius:9px;
+    background:linear-gradient(180deg,#ecdbb8 0%,#e2cc9f 55%,#d3b985 100%);
+    clip-path:polygon(0 32%,50% 66%,100% 32%,100% 100%,0 100%);
+    box-shadow:inset 0 2px 0 rgba(255,246,224,.5)}
+  .envPocket::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(122deg,transparent 48%,rgba(255,250,235,.35) 50%,transparent 52%)}
+  .envFlap{position:absolute;left:0;top:0;width:100%;height:62%;
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    background:linear-gradient(180deg,#f9efd8 0%,#efdfbc 70%,#e6d2a6 100%);
+    transform-origin:50% 0;transform:rotateX(0deg);
+    transition:transform 1.35s cubic-bezier(.5,.05,.22,1);
+    box-shadow:0 2px 6px rgba(80,50,10,.25)}
+  #letterLayer.flap .envFlap{transform:rotateX(-178deg)}
+  .envSeal{position:absolute;left:50%;top:58%;width:clamp(46px,6.6vw,64px);aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 36% 30%,#e0526a 0%,#b01c38 55%,#7a0e22 100%);
+    color:#ffe1b8;font-size:clamp(20px,2.6vw,28px);
+    box-shadow:0 4px 14px rgba(60,8,20,.5),inset 0 2px 3px rgba(255,190,190,.45),inset 0 -3px 6px rgba(60,0,10,.55);
+    transition:opacity .5s ease,transform .55s cubic-bezier(.3,.1,.3,1)}
+  .envSeal::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1.5px dashed rgba(255,220,190,.4)}
+  #letterLayer.seal .envSeal{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-16deg)}
+  #letterLayer.flap .envSeal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  .envAddr{position:absolute;left:0;right:0;bottom:7%;text-align:center;
+    font-family:'LetterHand','Kaiti SC','STKaiti','KaiTi',serif;
+    font-size:clamp(20px,2.8vw,30px);color:#5b4326;letter-spacing:2px;opacity:.9;
+    transform:rotate(-1.6deg)}
+  #letterLayer.paper .envWrap{transform:translate(-50%,-50%) translateY(26vh) scale(.76);opacity:0;
+    transition:transform 1.15s cubic-bezier(.4,0,.2,1) .4s,opacity .8s ease .65s}
+
+  /* --- 信纸 --- */
+  .letterPaper{position:absolute;left:50%;top:50%;width:min(90vw,600px);max-height:86vh;overflow:auto;
+    transform:translate(-50%,-50%) scale(.42);opacity:0;pointer-events:none;
+    transition:transform 1.3s cubic-bezier(.2,.85,.25,1),opacity .7s ease;
+    padding:clamp(20px,3.4vh,38px) clamp(20px,3.4vw,40px);
+    border-radius:10px;text-align:left;
+    background:
+      linear-gradient(180deg,rgba(120,86,40,.10) 0,rgba(120,86,40,0) 12%,rgba(120,86,40,0) 88%,rgba(120,86,40,.12) 100%),
+      linear-gradient(180deg,#fbf3df 0%,#f7ecd4 55%,#f1e2c2 100%);
+    box-shadow:0 30px 90px rgba(0,0,0,.65),0 0 0 1px rgba(120,80,30,.22),
+      inset 0 0 60px rgba(150,100,40,.12);
+    color:#3d2c17;
+    font-family:'LetterHand','Kaiti SC','STKaiti','KaiTi','楷体',serif;
+    font-size:clamp(16px,2.2vh,23px);line-height:1.78;letter-spacing:.5px;
+    transform-origin:50% 50%}
+  #letterLayer.paper .letterPaper{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .letterPaper::-webkit-scrollbar{width:0}
+  .letterPaper::before,.letterPaper::after{content:"";position:absolute;left:0;right:0;height:1px;
+    background:rgba(120,86,40,.16);pointer-events:none}
+  .letterPaper::before{top:34%}
+  .letterPaper::after{top:68%}
+  .letterPaper p{margin:0 0 .7em}
+  .letterPaper p:last-child{margin-bottom:0}
+  .letterPaper .salute{font-size:1.14em}
+  .letterPaper .sign{text-align:right;margin-top:1.05em;line-height:1.55}
+  /* 逐字书写：每个字先占位、不可见，书写时逐个显现 */
+  .letterPaper .lch{opacity:0;white-space:pre;transition:opacity .16s ease}
+  .letterPaper .lch.on{opacity:1}
+  /* 书写的笔：跟随当前落笔位置 */
+  .penWrap{position:absolute;left:0;top:0;width:64px;height:96px;pointer-events:none;opacity:0;z-index:6;
+    transition:opacity .35s ease;will-change:transform;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+  .penWrap.show{opacity:1}
+  .penWrap svg{display:block;width:100%;height:100%;transform-origin:8% 94%;
+    animation:penBob .32s ease-in-out infinite alternate}
+  @keyframes penBob{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(2.6deg) translateY(-2.4px)}}
+  #letterClose,#letterSave{position:absolute;top:18px;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,235,200,.35);background:rgba(255,255,255,.08);color:#ffe9c8;
+    font-size:16px;cursor:pointer;z-index:3;display:none;align-items:center;justify-content:center}
+  #letterClose{right:18px}
+  #letterSave{right:66px}
+  #letterLayer.paper #letterClose,#letterLayer.paper #letterSave{display:flex}
+  #letterClose:hover,#letterSave:hover{background:rgba(255,255,255,.16)}
+  /* 高度较小的屏幕：压缩信纸排版，保证一屏内显示 */
+  @media (max-height:700px){
+    .letterPaper{font-size:17px;line-height:1.52;padding:12px 18px}
+    .letterPaper p{margin-bottom:.42em}
+  }
 </style>
 </head>
 <body data-page-node-id="TPksWfE8gvo75V628nwYo6">
@@ -429,33 +569,22 @@
   <!-- 等待倒计时 -->
   <div id="waitLayer" data-page-node-id="AwrxW7uxYJatUDOjswHzCF">
     <div class="waitLabel" data-page-node-id="d48dEXUfPcCDtH0JI8i5fe">距 离 新 年 还 有</div>
-    <div class="flipClock" id="cdClock" data-page-node-id="7fEXUZ9shEA9t0XBDGpuqv">
-      <div class="flip" id="flipD"><div class="fh ft"><span>0</span></div><div class="fh fb"><span>0</span></div><div class="fh ft fflipTop"><span>0</span></div><div class="fh fb fflipBot"><span>0</span></div></div>
-      <div class="unit">天</div>
-      <div class="flip" id="flipH"><div class="fh ft"><span>00</span></div><div class="fh fb"><span>00</span></div><div class="fh ft fflipTop"><span>00</span></div><div class="fh fb fflipBot"><span>00</span></div></div>
-      <div class="unit">时</div>
-      <div class="flip" id="flipM"><div class="fh ft"><span>00</span></div><div class="fh fb"><span>00</span></div><div class="fh ft fflipTop"><span>00</span></div><div class="fh fb fflipBot"><span>00</span></div></div>
-      <div class="unit">分</div>
-      <div class="flip" id="flipS"><div class="fh ft"><span>00</span></div><div class="fh fb"><span>00</span></div><div class="fh ft fflipTop"><span>00</span></div><div class="fh fb fflipBot"><span>00</span></div></div>
-      <div class="unit">秒</div>
+    <div class="cdClock" id="cdClock" data-page-node-id="7fEXUZ9shEA9t0XBDGpuqv">
+      <div class="cdCell"><div class="cdVal" id="numD">0</div><div class="unit">天</div></div>
+      <div class="cdCell"><div class="cdVal" id="numH">00</div><div class="unit">时</div></div>
+      <div class="cdCell"><div class="cdVal" id="numM">00</div><div class="unit">分</div></div>
+      <div class="cdCell"><div class="cdVal" id="numS">00</div><div class="unit">秒</div></div>
     </div>
     <div class="waitDate" id="waitDate" data-page-node-id="cvh77FunayW0SMcz109HdT">北京时间 --</div>
     <div class="waitNote">离见面的那一刻，又近了一点 <span class="heart">♥</span></div>
     <div class="coupleTag"><span class="heart">♥</span> zyw &amp; zc · 我们的 2027 <span class="heart">♥</span></div>
   </div>
 
-  <!-- 最后 10 秒：3D 翻页钟（单个数字，无前导 0） -->
+  <!-- 最后 10 秒：巨型艺术数字（砸屏 + 火花，无前导 0） -->
   <div id="hotLayer" data-page-node-id="mD6EnnwM5PwhcWOdN9qCzl">
     <div class="hotLabel" data-page-node-id="uuLhpmq8hvAE5Ae32GYHlP">新 年 倒 计 时</div>
     <div class="clockWrap" id="clockWrap">
-      <div class="flipClock" id="flipClock" aria-live="off">
-        <div class="flip" id="flipCard">
-          <div class="fh ft"><span>10</span></div>
-          <div class="fh fb"><span>10</span></div>
-          <div class="fh ft fflipTop"><span>10</span></div>
-          <div class="fh fb fflipBot"><span>10</span></div>
-        </div>
-      </div>
+      <div class="bigNum" id="bigNum">10</div>
     </div>
   </div>
 
@@ -793,6 +922,54 @@
   </div>
 </div>
 
+<!-- 手写信：礼物弹出 1 分钟后自动展开 -->
+<div id="letterLayer" aria-hidden="true">
+  <div class="letterDim"></div>
+  <div class="envWrap" id="envWrap">
+    <div class="envBody"></div>
+    <div class="envPeek"></div>
+    <div class="envPocket"></div>
+    <div class="envFlap"></div>
+    <div class="envSeal">♥</div>
+    <div class="envAddr">亲爱的 <span class="letterTo">zyw</span></div>
+  </div>
+  <div class="letterPaper" id="letterPaper">
+    <div class="letterInner" id="letterInner"></div>
+  </div>
+  <div class="penWrap" id="penWrap" aria-hidden="true">
+    <svg viewBox="0 0 64 96">
+      <defs>
+        <linearGradient id="penBodyG" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#101018"/>
+          <stop offset=".5" stop-color="#2c2c3a"/>
+          <stop offset="1" stop-color="#474758"/>
+        </linearGradient>
+        <linearGradient id="penGoldG" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#a87a2a"/>
+          <stop offset=".45" stop-color="#ffdf9a"/>
+          <stop offset="1" stop-color="#c8943a"/>
+        </linearGradient>
+      </defs>
+      <!-- 笔杆 + 握位（一体化轮廓，从左下笔尖一直延伸到右上笔尾） -->
+      <path d="M13.5 68.8 L14.8 64.9 L47.8 12.5 L58.0 18.9 L24.9 71.3 L22.0 74.1 Z" fill="url(#penBodyG)"/>
+      <!-- 钢笔尖（金色，与笔杆无缝相接） -->
+      <path d="M6 90 L10.3 73.8 L13.5 68.8 L22.0 74.1 L18.8 79.2 Z" fill="url(#penGoldG)"/>
+      <!-- 金色笔环 -->
+      <path d="M14.8 64.9 L16.9 61.5 L27.1 67.9 L24.9 71.3 Z" fill="url(#penGoldG)"/>
+      <!-- 笔尾金色端盖 -->
+      <path d="M44.6 17.6 L47.8 12.5 L58.0 18.9 L54.8 24.0 Z" fill="url(#penGoldG)"/>
+      <!-- 笔尖分缝 -->
+      <line x1="6" y1="90" x2="13.5" y2="78.2" stroke="#5a3a10" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- 笔杆高光 -->
+      <line x1="21" y1="64" x2="46" y2="23" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+      <!-- 笔尖光点 -->
+      <circle cx="6" cy="90" r="2.2" fill="#fff2c8" opacity=".9"/>
+    </svg>
+  </div>
+  <button id="letterSave" title="保存贺卡图片">🖼</button>
+  <button id="letterClose" title="收起信">✕</button>
+</div>
+
 <script>
 /* ============================================================
    目标时间：北京时间 2027-01-01 00:00:00
@@ -832,7 +1009,8 @@ const BOOM_FILES = ['boom1.m4a','boom2.m4a','boom3.m4a','boom4.m4a'];
 const snd = {
   tick: [mkAudio('tick1.m4a', 0.8), mkAudio('tick2.m4a', 0.8)],
   booms: BOOM_FILES.map(f=>mkAudio(f, 0.4)),
-  bgm: mkAudio('bgm.mp3', 0.5, true)
+  bgm: mkAudio('bgm.mp3', 0.5, true),
+  letter: mkAudio('letter-bgm.mp3', 0, true)   // 手写信场景的轻柔钢琴 BGM
 };
 const boomPool = [];
 for(let i=0;i<16;i++){
@@ -889,7 +1067,7 @@ function tryAutoUnlock(){
 function unlockAudio(){
   if(audioUnlocked || !soundOn) return;
   // 注意：bgm 不参与「静音试播→暂停」的解锁流程，避免它刚被 startBgm 启动又被这里的 pause 掉
-  const list = [...snd.tick, ...snd.booms, ...boomPool];
+  const list = [...snd.tick, ...snd.booms, ...boomPool, snd.letter];
   let done = false;
   list.forEach(a=>{
     try{
@@ -920,7 +1098,12 @@ sndBtn.addEventListener('click', (e)=>{
   soundOn = !soundOn;
   if(!soundOn){
     try{ snd.bgm.pause(); }catch(e){}
+    try{ snd.letter.pause(); }catch(e){}
     clearInterval(bgmTimer);
+    clearInterval(letterBgmTimer);
+  } else if(letterShown){
+    // 手写信阶段重新开启声音：把轻柔钢琴 BGM 渐入
+    startLetterBgm();
   } else if(celebrationStarted && snd.bgm.paused){
     // 庆祝阶段手动重新开启声音：把春节序曲渐入
     startBgm();
@@ -974,7 +1157,7 @@ function startBgm(){
   fadeBgmTo(0.5, 0.015, 120);   // 约 3.4s 舒缓渐入
 }
 function playBoom(big){
-  if(!soundOn) return;
+  if(!soundOn || quietMode) return;
   const now = performance.now();
   if(now - lastBoomAt < 95) return;
   lastBoomAt = now;
@@ -1361,6 +1544,22 @@ function spawnHearts(x, y, count, power){
     });
   }
 }
+/* 火花溅射：大字砸屏瞬间喷出火星 */
+let sparks = [];
+function spawnSparks(x, y, count){
+  for(let i=0;i<count;i++){
+    if(sparks.length > 260) break;
+    const ang = Math.random()*Math.PI*2;
+    const sp = 2 + Math.random()*9;
+    sparks.push({
+      x, y, vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp - 2.5,
+      r: 1.5 + Math.random()*3, life: 1,
+      decay: 0.02 + Math.random()*0.03,
+      color: Math.random()<0.55 ? '#ffd76a' : (Math.random()<0.5 ? '#ff8a3d' : '#fff2d0')
+    });
+  }
+}
+
 /* A2 跨年庆祝：持续缓缓升起小灯笼 */
 function startLanterns(){
   if(lanternTimer) return;
@@ -1425,6 +1624,17 @@ function stepCute(){
     if(h.life <= 0){ burstHearts.splice(i,1); continue; }
     drawHeart(cuteFxCtx, h.x, h.y, h.size, h.rot, h.color, Math.max(0,h.life));
   }
+  // 火花溅射
+  for(let i=sparks.length-1;i>=0;i--){
+    const p = sparks[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.12; p.vx *= 0.985; p.vy *= 0.995;
+    p.life -= p.decay;
+    if(p.life <= 0){ sparks.splice(i,1); continue; }
+    cuteFxCtx.globalAlpha = Math.max(0, p.life);
+    cuteFxCtx.fillStyle = p.color;
+    cuteFxCtx.beginPath(); cuteFxCtx.arc(p.x, p.y, p.r*p.life, 0, Math.PI*2); cuteFxCtx.fill();
+  }
   // C2 开盒柔光
   if(cuteGlow){
     cuteGlow.r += 9; cuteGlow.alpha -= 0.02;
@@ -1454,49 +1664,55 @@ let eggShown = false;
 let giftSeen = false;
 let eggTimer = null;
 let partyStarted = false;
+/* 手写信相关状态 */
+let fwLoopTimer = null;      // 持续烟花定时器
+let cfLoopTimer = null;      // 持续彩带定时器
+let quietMode = false;       // 手写信静音模式：停掉烟花爆炸声等喧嚣
+let letterScheduled = false, letterShown = false, letterTimer = null;
+let letterBgmTimer = null;
+const LETTER_DELAY = params.has('preview') ? 8000 : 60000;  // 礼物弹出后多久自动开信（预览模式缩短为 8s 以便查看）
 
 /* --- 等待层渲染 --- */
 function pad(n){ return String(n).padStart(2,'0'); }
 
-/* --- 日历翻页倒计时（主倒计时）：数值变化时 3D 翻页 --- */
-function flipTo(card, val){
-  const sTop = card.querySelector('.ft:not(.fflipTop) span');
-  const sBot = card.querySelector('.fb:not(.fflipBot) span');
-  const fTop = card.querySelector('.fflipTop');
-  const fBot = card.querySelector('.fflipBot');
-  if(!sTop || !sBot || !fTop || !fBot) return;
-  if(sTop.textContent === val) return;
-  fTop.querySelector('span').textContent = sBot.textContent;   // 旧值翻下
-  fBot.querySelector('span').textContent = val;                // 新值翻入
-  sTop.textContent = val;
-  fTop.classList.remove('go'); fBot.classList.remove('go');
-  void card.offsetWidth;
-  fTop.classList.add('go'); fBot.classList.add('go');
-  clearTimeout(card._flipT);
-  card._flipT = setTimeout(()=>{ sBot.textContent = val; }, 620);
+/* --- 倒计时渲染（裸数字，变化时 pop 动画） --- */
+const numD = document.getElementById('numD'),
+      numH = document.getElementById('numH'),
+      numM = document.getElementById('numM'),
+      numS = document.getElementById('numS');
+function setNum(el, val){
+  if(!el || el.textContent === val) return;
+  el.textContent = val;
 }
-const flipD = document.getElementById('flipD'),
-      flipH = document.getElementById('flipH'),
-      flipM = document.getElementById('flipM'),
-      flipS = document.getElementById('flipS');
 function renderWait(remain){
   const total = Math.floor(remain/1000);
-  const d = String(Math.floor(total/86400));
-  if(flipD){ flipD.classList.toggle('small', d.length >= 2); flipTo(flipD, d); }
-  flipTo(flipH, pad(Math.floor(total%86400/3600)));
-  flipTo(flipM, pad(Math.floor(total%3600/60)));
-  flipTo(flipS, pad(total%60));
+  setNum(numD, String(Math.floor(total/86400)));
+  setNum(numH, pad(Math.floor(total%86400/3600)));
+  setNum(numM, pad(Math.floor(total%3600/60)));
+  setNum(numS, pad(total%60));
 }
 
-/* --- 最后 10 秒：巨型翻页钟 --- */
-const flipCardEl = document.getElementById('flipCard');
+/* --- 最后 10 秒：巨型艺术数字，砸屏 + 火花 --- */
+const bigNumEl = document.getElementById('bigNum');
 function resetClock(n){
-  if(!flipCardEl) return;
-  const v = String(Math.max(0, n));
-  flipCardEl.querySelectorAll('.fh span').forEach(s=>{ s.textContent = v; });
+  if(bigNumEl) bigNumEl.textContent = String(Math.max(0, n));
 }
 function setClock(n){
-  if(flipCardEl) flipTo(flipCardEl, String(Math.max(0, n)));
+  if(bigNumEl) bigNumEl.textContent = String(Math.max(0, n));
+  impactClock(n <= 3);
+}
+/* 砸屏冲击：砸落动画 + 撞击点溅出火光 + 强闪光（最后 3/2/1 更猛烈 + 屏幕震动） */
+function impactClock(isFinal){
+  const wrap = document.getElementById('clockWrap');
+  if(!wrap) return;
+  wrap.classList.toggle('final', !!isFinal);
+  wrap.classList.remove('impact');
+  void wrap.offsetWidth;      // 强制重排以重播动画
+  wrap.classList.add('impact');
+  const r = wrap.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  spawnSparks(cx, cy, isFinal ? 220 : 110);
+  glowAt(cx, cy);
 }
 
 /* --- 实时北京时间显示（每秒更新） --- */
@@ -1642,12 +1858,12 @@ function startCelebration(){
   startLanterns();   // A2：小灯笼缓缓升起
   grandOpening();
   // 持续满屏盛大烟花（约 2.5 发/秒，形态各异）
-  setInterval(()=>{
+  fwLoopTimer = setInterval(()=>{
     randomBurst(Math.random()<0.7);
     setTimeout(()=>randomBurst(Math.random()<0.45), 170);
   }, 420);
   // 满屏彩带
-  setInterval(()=>{ spawnConfetti(6, true); }, 360);
+  cfLoopTimer = setInterval(()=>{ spawnConfetti(6, true); }, 360);
 
   // 祝福语随烟花升空绽放，15s 后进入礼物提问环节
   setTimeout(showNextBlessing, 400);
@@ -1770,6 +1986,11 @@ function showEgg(){
   titleWrap.classList.add('dim');
   egg.classList.add('show');
   autoOpenTimer = setTimeout(()=>{ openEgg(); }, 650);
+  // 礼物弹出 1 分钟后，自动展开手写信（只安排一次）
+  if(!letterScheduled && !letterShown){
+    letterScheduled = true;
+    letterTimer = setTimeout(openLetter, LETTER_DELAY);
+  }
 }
 function closeEgg(){
   clearTimeout(autoOpenTimer);
@@ -1807,10 +2028,195 @@ giftBtn.addEventListener('click', (e)=>{
   if(state === 'party' && !eggShown) showEgg();
 });
 
+/* ========== 手写信：礼物弹出 1 分钟后自动展开，喧嚣声停止、换轻柔 BGM ========== */
+const letterLayer = document.getElementById('letterLayer');
+const letterClose = document.getElementById('letterClose');
+
+/* 《春节序曲》淡出后暂停 */
+function fadeOutFestiveBgm(){
+  clearInterval(bgmTimer);
+  const a = snd.bgm;
+  if(!a || a.paused) return;
+  bgmTimer = setInterval(()=>{
+    const next = Math.max(0, a.volume - 0.05);
+    try{ a.volume = next; }catch(e){}
+    if(next <= 0.001){
+      clearInterval(bgmTimer);
+      try{ a.pause(); }catch(e){}
+    }
+  }, 60);
+}
+
+/* 静音模式：停掉持续烟花、彩带、灯笼、祝福语与烟花爆炸声 */
+function enterQuietMode(){
+  quietMode = true;
+  if(fwLoopTimer){ clearInterval(fwLoopTimer); fwLoopTimer = null; }
+  if(cfLoopTimer){ clearInterval(cfLoopTimer); cfLoopTimer = null; }
+  if(lanternTimer){ clearInterval(lanternTimer); lanternTimer = null; }
+  stopBlessings();
+  [...snd.booms, ...boomPool].forEach(a=>{ try{ a.pause(); }catch(e){} });
+  fadeOutFestiveBgm();
+}
+
+/* 轻柔钢琴 BGM 渐入 */
+function startLetterBgm(){
+  if(!soundOn) return;
+  const a = snd.letter;
+  if(!a) return;
+  if(a.paused){ try{ a.currentTime = 0; }catch(e){} safePlay(a); }
+  clearInterval(letterBgmTimer);
+  letterBgmTimer = setInterval(()=>{
+    if(!soundOn){ clearInterval(letterBgmTimer); return; }
+    const next = Math.min(0.55, a.volume + 0.012);
+    try{ a.volume = next; }catch(e){}
+    if(next >= 0.55) clearInterval(letterBgmTimer);
+  }, 150);
+}
+
+/* 关闭信纸时轻柔音乐渐弱 */
+function stopLetterBgm(){
+  clearInterval(letterBgmTimer);
+  const a = snd.letter;
+  if(!a || a.paused) return;
+  letterBgmTimer = setInterval(()=>{
+    const next = Math.max(0, a.volume - 0.04);
+    try{ a.volume = next; }catch(e){}
+    if(next <= 0.001){
+      clearInterval(letterBgmTimer);
+      try{ a.pause(); }catch(e){}
+    }
+  }, 80);
+}
+
+/* 手写信正文（逐字书写的文字来源；\n 为换行，每项一个段落） */
+function letterLines(){
+  return [
+    {cls:'salute', text:'亲爱的 ' + TO_NAME + '：'},
+    {text:'新年的钟声刚刚敲过，窗外的烟花还没散，\n我想趁这一刻，把心里的话写给你。'},
+    {text:'这一年最幸运的事，不是去了多少地方，\n而是终于遇到了你，我心爱的女孩。\n谢谢你陪我吃过的每一顿饭，\n听我说过的每一句废话，\n还有那些只属于我们的小事。'},
+    {text:'新的一年，愿我们继续慢慢相爱，\n把普通的日子过成喜欢的样子。\n新的一年，我想再次跟你正式表白，\n坚定表达我对你的爱。'},
+    {text:'新年快乐，我的宝贝。\n往后的每一年，都要和你一起过。'},
+    {cls:'sign', text:'爱你的 ' + FROM_NAME + '\n2027 · 元旦'}
+  ];
+}
+
+const letterPaperEl = document.getElementById('letterPaper');
+const letterInner = document.getElementById('letterInner');
+const penWrap = document.getElementById('penWrap');
+let letterChars = [];
+let writeRaf = 0;
+let writeDone = false;
+
+/* 生成逐字 span（先全部占位、不可见；书写时逐个显现） */
+function buildLetterDOM(){
+  if(!letterInner || letterChars.length) return;
+  letterInner.innerHTML = '';
+  letterLines().forEach(line=>{
+    const p = document.createElement('p');
+    if(line.cls) p.className = line.cls;
+    line.text.split('\n').forEach((seg, i)=>{
+      if(i > 0) p.appendChild(document.createElement('br'));
+      for(const ch of seg){
+        const s = document.createElement('span');
+        s.className = 'lch';
+        s.textContent = ch;
+        p.appendChild(s);
+        letterChars.push(s);
+      }
+    });
+    letterInner.appendChild(p);
+  });
+}
+
+function charDelay(ch){
+  if('，。：！？'.includes(ch)) return 300;   // 标点稍作停顿
+  if(ch === '—' || ch === '·') return 200;
+  return 88;                                   // 正常落字节奏（约 11 字/秒）
+}
+
+/* 把钢笔移到刚写好的字上 */
+function movePenTo(el){
+  if(!penWrap) return;
+  const r = el.getBoundingClientRect();
+  const px = r.left + r.width * 0.62;
+  const py = r.top + r.height * 0.58;
+  const rot = -1.5 + (Math.random() * 3 - 1.5);
+  penWrap.style.transform =
+    `translate(${(px - 6).toFixed(1)}px, ${(py - 90).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+}
+
+function startWriting(){
+  buildLetterDOM();
+  if(writeDone || !letterChars.length) return;
+  if(penWrap) penWrap.classList.add('show');
+  let i = 0;
+  let nextAt = performance.now() + 250;
+  cancelAnimationFrame(writeRaf);
+  const step = (now)=>{
+    if(writeDone) return;
+    if(now < nextAt){ writeRaf = requestAnimationFrame(step); return; }
+    if(i >= letterChars.length){ finishWriting(); return; }
+    const el = letterChars[i++];
+    el.classList.add('on');
+    movePenTo(el);
+    nextAt = now + charDelay(el.textContent);
+    writeRaf = requestAnimationFrame(step);
+  };
+  writeRaf = requestAnimationFrame(step);
+}
+
+function finishWriting(){
+  writeDone = true;
+  cancelAnimationFrame(writeRaf);
+  letterChars.forEach(el=>el.classList.add('on'));
+  if(penWrap) penWrap.classList.remove('show');
+}
+
+function openLetter(){
+  if(letterShown || !letterLayer) return;
+  letterShown = true;
+  if(letterTimer){ clearTimeout(letterTimer); letterTimer = null; }
+  enterQuietMode();
+  buildLetterDOM();
+  letterLayer.classList.add('show');
+  letterLayer.setAttribute('aria-hidden', 'false');
+  // 信封亮相 → 蜡封揭开 → 封口缓缓翻开 → 信纸抽出展开 → 落笔逐字书写
+  setTimeout(()=>{ letterLayer.classList.add('seal'); }, 1800);
+  setTimeout(()=>{ letterLayer.classList.add('flap'); startLetterBgm(); }, 2500);
+  setTimeout(()=>{ letterLayer.classList.add('paper'); }, 4400);
+  setTimeout(()=>{ startWriting(); }, 5700);
+}
+
+function closeLetter(){
+  if(!letterShown || !letterLayer) return;
+  writeDone = true;
+  cancelAnimationFrame(writeRaf);
+  if(penWrap) penWrap.classList.remove('show');
+  letterLayer.classList.remove('show', 'seal', 'flap', 'paper');
+  letterLayer.setAttribute('aria-hidden', 'true');
+  stopLetterBgm();
+}
+if(letterClose){
+  letterClose.addEventListener('click', (e)=>{ e.stopPropagation(); closeLetter(); });
+}
+/* 点击信纸：跳过逐字书写动画，直接显示全文 */
+if(letterPaperEl){
+  letterPaperEl.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    if(!writeDone) finishWriting();
+  });
+}
+const letterSave = document.getElementById('letterSave');
+if(letterSave){
+  letterSave.addEventListener('click', (e)=>{ e.stopPropagation(); saveCard(); });
+}
+
 /* ========== 专属称呼与首字母纹章 ========== */
 function applyNames(){
   document.querySelectorAll('.emgTo').forEach(el=>{ el.textContent = TO_INIT; });
   document.querySelectorAll('.emgFrom').forEach(el=>{ el.textContent = FROM_INIT; });
+  document.querySelectorAll('.letterTo').forEach(el=>{ el.textContent = TO_NAME; });
+  document.querySelectorAll('.letterFrom').forEach(el=>{ el.textContent = FROM_NAME; });
   document.title = '2027 新年贺卡';
 }
 
@@ -1886,6 +2292,86 @@ function roundRectPath(c, x, y, w, h, r){
   c.arcTo(x, y, x + w, y, r);
   c.closePath();
 }
+/* —— 玫瑰、叶片、花束（贺卡绘制用） —— */
+function drawLeaf(c, x, y, len, ang, col){
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = col;
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.quadraticCurveTo(len * 0.5, -len * 0.3, len, 0);
+  c.quadraticCurveTo(len * 0.5, len * 0.3, 0, 0);
+  c.fill();
+  c.strokeStyle = 'rgba(8,40,18,.45)'; c.lineWidth = Math.max(1, len * 0.025);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+  c.restore();
+}
+function drawRose(c, x, y, r, tones){
+  const t = tones || ['#7a0d1f', '#b3162c', '#d9304a', '#8f1024'];
+  c.fillStyle = t[0];
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  for(let k = 0; k < 5; k++){
+    const a = k * (Math.PI * 2 / 5) + 0.35;
+    c.fillStyle = t[1];
+    c.beginPath();
+    c.ellipse(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, r * 0.5, r * 0.37, a, 0, Math.PI * 2);
+    c.fill();
+  }
+  for(let k = 0; k < 4; k++){
+    const a = k * (Math.PI / 2) + 1.05;
+    c.fillStyle = t[2];
+    c.beginPath();
+    c.ellipse(x + Math.cos(a) * r * 0.24, y + Math.sin(a) * r * 0.24, r * 0.36, r * 0.27, a, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = t[3];
+  c.beginPath(); c.arc(x, y, r * 0.26, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(50,4,10,.55)'; c.lineWidth = Math.max(1.5, r * 0.05);
+  c.beginPath(); c.arc(x, y, r * 0.4, 0.5, 3.4); c.stroke();
+  c.beginPath(); c.arc(x, y, r * 0.17, 2.4, 5.1); c.stroke();
+}
+/* 玫瑰叶片（尖椭圆 + 叶脉） */
+function drawRoseLeaf(c, x, y, len, ang, col){
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = col;
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.bezierCurveTo(len * 0.25, -len * 0.42, len * 0.72, -len * 0.34, len, 0);
+  c.bezierCurveTo(len * 0.72, len * 0.30, len * 0.25, len * 0.36, 0, 0);
+  c.fill();
+  // 主叶脉
+  c.strokeStyle = 'rgba(10,45,18,.5)';
+  c.lineWidth = Math.max(1, len * 0.035);
+  c.beginPath(); c.moveTo(len * 0.05, 0); c.lineTo(len * 0.92, 0); c.stroke();
+  // 侧脉
+  c.lineWidth = Math.max(1, len * 0.02);
+  for(let k = 0; k < 3; k++){
+    const t = 0.24 + k * 0.16;
+    c.beginPath();
+    c.moveTo(len * t, 0); c.lineTo(len * (t + 0.14), -len * 0.13);
+    c.moveTo(len * t, 0); c.lineTo(len * (t + 0.14), len * 0.13);
+    c.stroke();
+  }
+  c.restore();
+}
+
+/* 单支红玫瑰：花头 + 弯曲花茎 + 三片叶子（插画风） */
+function drawSingleRose(c, cx, cy, r){
+  // 花茎（从花头下方弯曲向下）
+  c.strokeStyle = '#1f5a26';
+  c.lineWidth = Math.max(3, r * 0.14);
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(cx, cy + r * 0.72);
+  c.bezierCurveTo(cx + r * 0.3, cy + r * 1.9, cx - r * 0.35, cy + r * 2.9, cx - r * 0.05, cy + r * 4.1);
+  c.stroke();
+  // 叶片：上左（小）、中右（大）、下左（大）
+  drawRoseLeaf(c, cx - r * 0.05, cy + r * 1.4, r * 1.15, 3.6, '#2f7a35');
+  drawRoseLeaf(c, cx + r * 0.05, cy + r * 2.1, r * 1.6, -0.32, '#276b2c');
+  drawRoseLeaf(c, cx - r * 0.12, cy + r * 2.85, r * 1.5, 3.05, '#2c7331');
+  // 花头（分层花瓣）
+  drawRose(c, cx, cy, r, ['#9e0f20', '#c8162b', '#e63a48', '#7e0c1c']);
+}
+
 function makeCardCanvas(){
   const W = 1080, H = 1440;
   const cv = document.createElement('canvas');
@@ -1896,8 +2382,8 @@ function makeCardCanvas(){
   g.addColorStop(0, '#0d1b3e'); g.addColorStop(0.55, '#060a1a'); g.addColorStop(1, '#020308');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   // 暖色光晕
-  g = c.createRadialGradient(W/2, H*0.54, 0, W/2, H*0.54, 560);
-  g.addColorStop(0, 'rgba(255,196,90,.30)'); g.addColorStop(0.45, 'rgba(255,170,60,.10)'); g.addColorStop(1, 'rgba(255,170,60,0)');
+  g = c.createRadialGradient(W * 0.46, H * 0.5, 0, W * 0.46, H * 0.5, 620);
+  g.addColorStop(0, 'rgba(255,196,90,.22)'); g.addColorStop(0.5, 'rgba(255,170,60,.08)'); g.addColorStop(1, 'rgba(255,170,60,0)');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   // 星星
   for(let i=0;i<170;i++){
@@ -1924,47 +2410,82 @@ function makeCardCanvas(){
     c.fillRect(wx, wy, 3, 4);
   }
   g = c.createLinearGradient(0, H - 250, 0, H);
-  g.addColorStop(0, 'rgba(2,3,8,0)'); g.addColorStop(1, 'rgba(2,3,8,.8)');
+  g.addColorStop(0, 'rgba(2,3,8,0)'); g.addColorStop(1, 'rgba(2,3,8,.82)');
   c.fillStyle = g; c.fillRect(0, H - 250, W, 250);
   // 金色描边
   c.strokeStyle = 'rgba(255,214,138,.48)'; c.lineWidth = 2.5;
-  roundRectPath(c, 40, 40, W - 80, H - 80, 26); c.stroke();
+  roundRectPath(c, 34, 34, W - 68, H - 68, 26); c.stroke();
   c.strokeStyle = 'rgba(255,214,138,.18)'; c.lineWidth = 1;
-  roundRectPath(c, 54, 54, W - 108, H - 108, 20); c.stroke();
-  // 文字
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  g = c.createLinearGradient(0, 250, 0, 440);
-  g.addColorStop(0, '#fff6d8'); g.addColorStop(0.45, '#ffd76a'); g.addColorStop(1, '#ffb020');
+  roundRectPath(c, 48, 48, W - 96, H - 96, 20); c.stroke();
+
+  // ===== 信纸占满全部（信封里的信为主体） =====
+  const px = 58, py = 54, pw = 964, ph = 1334;
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 32; c.shadowOffsetY = 12;
+  g = c.createLinearGradient(0, py, 0, py + ph);
+  g.addColorStop(0, '#fbf3df'); g.addColorStop(0.55, '#f7ecd4'); g.addColorStop(1, '#f1e2c2');
   c.fillStyle = g;
-  c.font = '800 205px "PingFang SC","Microsoft YaHei",sans-serif';
-  c.fillText('2027', W/2, 355);
-  c.font = '400 80px "NewYearTitle","PingFang SC","Microsoft YaHei",serif';
-  c.strokeStyle = '#ffe7a8'; c.lineWidth = 2.4;
-  c.strokeText('新 年 快 乐', W/2, 512);
-  c.fillStyle = '#ffe7a8';
-  c.fillText('新 年 快 乐', W/2, 512);
-  c.fillStyle = 'rgba(159,176,216,.88)';
-  c.font = '300 29px "PingFang SC","Microsoft YaHei",sans-serif';
-  c.fillText('愿往后的每一程 · 都与你同行', W/2, 575);
-  // 戒指与光晕
+  roundRectPath(c, px, py, pw, ph, 16); c.fill();
+  c.restore();
+  // 信纸折痕
+  c.strokeStyle = 'rgba(120,86,40,.15)'; c.lineWidth = 2;
+  [py + ph * 0.35, py + ph * 0.7].forEach(y=>{
+    c.beginPath(); c.moveTo(px + 8, y); c.lineTo(px + pw - 8, y); c.stroke();
+  });
+  // 信纸边缘
+  c.strokeStyle = 'rgba(120,80,30,.22)'; c.lineWidth = 2;
+  roundRectPath(c, px, py, pw, ph, 16); c.stroke();
+
+  // ===== 顶部标题（信纸内） =====
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  g = c.createLinearGradient(0, 86, 0, 152);
+  g.addColorStop(0, '#c9962f'); g.addColorStop(0.45, '#a3731c'); g.addColorStop(1, '#7c5412');
+  c.fillStyle = g;
+  c.font = '800 58px "NewYearTitle","PingFang SC","Microsoft YaHei",sans-serif';
+  c.fillText('2027 新 年 快 乐', W * 0.5, 118);
+
+  // ===== 信纸文字（手写体逐行） =====
+  c.textBaseline = 'top';
+  const lines = letterLines();
+  let ty = 178;
+  const tx = px + 66;
+  lines.forEach(line=>{
+    const isSalute = line.cls === 'salute', isSign = line.cls === 'sign';
+    c.font = (isSalute ? '500 38px' : '500 34px') + ' "LetterHand","Kaiti SC","STKaiti",serif';
+    c.fillStyle = '#3b2a15';
+    c.textAlign = isSign ? 'right' : 'left';
+    line.text.split('\n').forEach(seg=>{
+      c.fillText(seg, isSign ? px + pw - 190 : tx, ty);   // 落款避开右下角装饰
+      ty += isSalute ? 58 : 53;
+    });
+    ty += 14;
+  });
+
+  // ===== 右下角空白处：戒指 + 单支红玫瑰 =====
   const img = document.getElementById('ringImg');
-  const ringH = 490, ringW = ringH * (496/874), ry = 628;
-  g = c.createRadialGradient(W/2, ry + ringH/2, 20, W/2, ry + ringH/2, 350);
+  const ringH = 130, ringW = ringH * (496/874), rx = 925, ry = 985;
+  g = c.createRadialGradient(rx, ry + ringH/2, 10, rx, ry + ringH/2, 110);
   g.addColorStop(0, 'rgba(255,220,140,.55)'); g.addColorStop(0.5, 'rgba(255,190,90,.16)'); g.addColorStop(1, 'rgba(255,190,90,0)');
   c.fillStyle = g;
-  c.beginPath(); c.arc(W/2, ry + ringH/2, 350, 0, Math.PI*2); c.fill();
+  c.beginPath(); c.arc(rx, ry + ringH/2, 110, 0, Math.PI*2); c.fill();
   if(img && img.complete && img.naturalWidth){
-    c.drawImage(img, W/2 - ringW/2, ry, ringW, ringH);
+    c.drawImage(img, rx - ringW/2, ry, ringW, ringH);
   }
-  // 底下一行有爱小字
-  c.fillStyle = 'rgba(255,227,173,.88)';
-  c.font = '300 28px "PingFang SC","Microsoft YaHei",sans-serif';
-  c.fillText('2027.01.01 · ALWAYS LOVE YOU ' + FROM_NAME, W/2, 1260);
+  drawSingleRose(c, 918, 1195, 42);
+
+  // ===== 底部小字 =====
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(122,90,44,.9)';
+  c.font = '300 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  c.fillText('2027.01.01 · ALWAYS LOVE YOU ' + FROM_NAME, 360, 1348);
   return cv;
 }
 async function saveCard(){
   try{
-    if(document.fonts && document.fonts.load) await document.fonts.load('400 80px "NewYearTitle"');
+    if(document.fonts && document.fonts.load){
+      await document.fonts.load('400 46px "NewYearTitle"');
+      await document.fonts.load('500 29px "LetterHand"');
+    }
     const cv = makeCardCanvas();
     const a = document.createElement('a');
     a.download = '2027新年贺卡-' + TO_NAME + '.png';
